@@ -14,7 +14,8 @@ services:
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
       DISABLE_AUTOUPDATER: "1"
     volumes:
-      - ../workspace:/workspace:cached
+      - ..:/workspace
+      - hidden:/workspace/.devcontainer
       - claude-code-config:/home/vscode/.claude
     # Keeps the dev container alive for VS Code to attach to.
     command: sleep infinity
@@ -36,4 +37,5 @@ networks:
   external:
 
 volumes:
+  hidden:
   claude-code-config:

@@ -1,6 +1,6 @@
 {
   "editor.formatOnSave": true,
-  "cmake.sourceDirectory": "${workspaceFolder}/workspace",
+  // "cmake.sourceDirectory": "C:/dev/QuantIthaca/build/cp313-cp313-win_amd64/_deps/glog-src/src/package_config_unittest/working_config",
   "cmake.useCMakePresets": "always",
   "cmake.useVsDeveloperEnvironment": "never",
   "cmake.ignoreKitEnv": false,
@@ -8,9 +8,9 @@
   "cmake.buildPreset": "linux-gcc-debug",
   "cmake.testPreset": "linux-gcc-debug",
   "cmake.automaticReconfigure": true,
-  "cmake.cmakePath": "${workspaceFolder}/workspace/.venv/bin/cmake",
+  // "cmake.cmakePath": "${workspaceFolder}/.venv/bin/cmake",
   "cmake.environment": {
-    "PATH": "${workspaceFolder}/workspace/.venv/bin:${env:PATH}"
+    "PATH": "${workspaceFolder}/.venv/bin:${env:PATH}"
   },
   "cmake.ctestArgs": [
     "-V"
@@ -19,13 +19,17 @@
   "workbench.panel.defaultLocation": "left",
   "workbench.iconSize": "large",
   "workbench.activityBar.orientation": "vertical",
-  "python.defaultInterpreterPath": "${workspaceFolder}/workspace/.venv/bin/python",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
-  "python.testing.pytestArgs": [
-    "-s",
-    "workspace/tests/python"
-  ],
+  // "python.testing.pytestArgs": [
+  //   "-s",
+  //   "workspace/tests/python"
+  // ],
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true
+  },
   "cmake.options.advanced": {
     "configurePreset": {
       "statusBarVisibility": "visible"
@@ -36,6 +40,9 @@
     "testPreset": {
       "statusBarVisibility": "visible"
     }
+  },
+  "[windows]": {
+    "cmake.cmakePath": "${workspaceFolder}\\.venv\\Scripts\\cmake.exe"
   },
   "workbench.colorCustomizations": {
     "activityBar.activeBackground": "#ffdf33",

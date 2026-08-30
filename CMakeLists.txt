@@ -67,24 +67,23 @@ set(BUILD_TESTING ON)
 
 # ------------------------ Core ------------------------
 
-
 add_library(core STATIC
-  cpp/src/core.cpp
-  cpp/src/context/graph.cpp
-  cpp/src/context_obj/dummy_obj.cpp
-  cpp/src/context/py_obj.cpp
-  cpp/src/utils/threads.cpp
+  workspace/cpp/src/core.cpp
+  workspace/cpp/src/context/graph.cpp
+  workspace/cpp/src/context_obj/dummy_obj.cpp
+  workspace/cpp/src/context/py_obj.cpp
+  workspace/cpp/src/utils/threads.cpp
 )
 set_target_properties(core PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_include_directories(core PUBLIC cpp/include cpp/src)
+target_include_directories(core PUBLIC workspace/cpp/include workspace/cpp/src)
 install(TARGETS core LIBRARY DESTINATION quantithaca)
 
 
 # ------------------------ Nanobind ------------------------
 
 
-nanobind_add_module(core_bind cpp/src/py/bindings.cpp cpp/src/py/graph_py_factory.cpp)
-target_include_directories(core_bind PUBLIC cpp/src)
+nanobind_add_module(core_bind workspace/cpp/src/py/bindings.cpp workspace/cpp/src/py/graph_py_factory.cpp)
+target_include_directories(core_bind PUBLIC workspace/cpp/src)
 target_link_libraries(core_bind PRIVATE core)
 target_compile_definitions(core_bind PRIVATE PY_BRIDGE_USE_NANOBIND)
 
@@ -116,9 +115,9 @@ if(BUILD_TESTING AND NOT SKBUILD)
     tests/cpp/test_core.cpp
     tests/cpp/test_graph.cpp
     tests/cpp/test_utils.cpp
-    cpp/src/py/graph_py_factory.cpp
+    workspace/cpp/src/py/graph_py_factory.cpp
   )
-  target_include_directories(core_tests PRIVATE cpp/src)
+  target_include_directories(core_tests PRIVATE workspace/cpp/src)
   target_link_libraries(core_tests PRIVATE
     core
     GTest::gtest_main
