@@ -108,7 +108,7 @@ struct PyKey
     using ValueType = PyValue;
     static std::string name() { return "PyKey"; }
     static std::string value_type_name() { return "PyValue"; }
-    std::string to_string() const { return "py_value:" + id; }
+    std::string to_string() const { return "PyKey-" + id; }
     auto to_tuple() const { return std::make_tuple(id); }
     auto operator<=>(const PyKey&) const = default;
 };

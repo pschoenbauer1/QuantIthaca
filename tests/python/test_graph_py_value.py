@@ -32,8 +32,10 @@ def test_py_key_accepts_python_subclass_on_insert():
     print(cb)
     graph = cb.Graph()
     key = cb.PyKey("leaf")
+    key2 = cb.PyKey("leaf2")
 
     graph.insert(key, CustomPyValue(42))
+    graph.insert(key2)
     graph.compute()
 
     assert graph.get_value(key).payload() == 42
