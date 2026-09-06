@@ -1,0 +1,62 @@
+#pragma once
+
+#include <context/graph_value.h>
+
+#include <utils/exception.h>
+#include <utils/hash.h>
+#include <utils/pointers.h>
+#include <utils/threads.h>
+
+#include <unordered_set>
+
+namespace graph
+{
+
+class Graph
+{
+    struct GraphImpl;
+    Ptr<GraphImpl> _impl;
+
+public:
+    Graph();
+    Graph(Graph&&) = delete;
+    Graph(const Graph&) = delete;
+    Graph& operator=(const Graph&) = delete;
+    Graph& operator=(Graph&&) = delete;
+
+    CPtr<GraphValue> get_value(const GraphKey& key) const;
+
+    template <KeyLike Key>
+    CPtr<typename Mapping<Key>::ValueType> get_value(const Key& key) const
+    {
+        const auto& v = this->get_value(GraphKey(key));
+        auto v_casted = std::dynamic_pointer_cast<const typename Mapping<Key>::ValueType>(v);
+        if (!v_casted)
+        {
+            THROW << "Error fetching " << key.to_string()
+                  << ". Wrong ValueType was returned; expected "
+                  << Mapping<Key>::ValueType::name() << ".";
+        }
+        return v_casted;
+    }
+
+    void insert(const GraphKey& key, CPtr<GraphValue> value);
+    void insert(const GraphKey& key);
+    void insert(const KeySet& keys);
+    
+    void set_value(const GraphKey& key, CPtr<GraphValue> value);
+
+    void compute();
+
+    bool empty() const;
+    KeySet keys() const;
+    bool contains(const GraphKey& key) const;
+    bool is_empty(const GraphKey& key) const;
+
+    template <KeyLike Key>
+    bool contains(const Key& key) const
+    {
+        return contains(GraphKey(key));
+    }
+};
+}  // namespace graph

@@ -1,11 +1,17 @@
 {
   "editor.formatOnSave": true,
+  // "cmake.sourceDirectory": "C:/dev/QuantIthaca/build/cp313-cp313-win_amd64/_deps/glog-src/src/package_config_unittest/working_config",
   "cmake.useCMakePresets": "always",
-  "cmake.useVsDeveloperEnvironment": "always",
+  "cmake.useVsDeveloperEnvironment": "never",
   "cmake.ignoreKitEnv": false,
-  "cmake.configurePreset": "windows-msvc-debug",
-  "cmake.buildPreset": "windows-msvc-debug",
+  "cmake.configurePreset": "linux-gcc-debug",
+  "cmake.buildPreset": "linux-gcc-debug",
+  "cmake.testPreset": "linux-gcc-debug",
   "cmake.automaticReconfigure": true,
+  // "cmake.cmakePath": "${workspaceFolder}/.venv/bin/cmake",
+  "cmake.environment": {
+    "PATH": "${workspaceFolder}/.venv/bin:${env:PATH}"
+  },
   "cmake.ctestArgs": [
     "-V"
   ],
@@ -13,13 +19,17 @@
   "workbench.panel.defaultLocation": "left",
   "workbench.iconSize": "large",
   "workbench.activityBar.orientation": "vertical",
-  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
-  "python.testing.pytestArgs": [
-    "-s",
-    "tests/python"
-  ],
+  // "python.testing.pytestArgs": [
+  //   "-s",
+  //   "workspace/tests/python"
+  // ],
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true
+  },
   "cmake.options.advanced": {
     "configurePreset": {
       "statusBarVisibility": "visible"
@@ -30,5 +40,28 @@
     "testPreset": {
       "statusBarVisibility": "visible"
     }
-  }
+  },
+  "[windows]": {
+    "cmake.cmakePath": "${workspaceFolder}\\.venv\\Scripts\\cmake.exe"
+  },
+  "workbench.colorCustomizations": {
+    "activityBar.activeBackground": "#ffdf33",
+    "activityBar.background": "#ffdf33",
+    "activityBar.foreground": "#15202b",
+    "activityBar.inactiveForeground": "#15202b99",
+    "activityBarBadge.background": "#009f86",
+    "activityBarBadge.foreground": "#e7e7e7",
+    "commandCenter.border": "#15202b99",
+    "sash.hoverBorder": "#ffdf33",
+    "statusBar.background": "#ffd700",
+    "statusBar.foreground": "#15202b",
+    "statusBarItem.hoverBackground": "#ccac00",
+    "statusBarItem.remoteBackground": "#ffd700",
+    "statusBarItem.remoteForeground": "#15202b",
+    "titleBar.activeBackground": "#ffd700",
+    "titleBar.activeForeground": "#15202b",
+    "titleBar.inactiveBackground": "#ffd70099",
+    "titleBar.inactiveForeground": "#15202b99"
+  },
+  "peacock.color": "#FFD700"
 }
