@@ -1,0 +1,13 @@
+[Unit]
+Description=Streamlit app: %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/home/philipp/dev/QuantIthaca
+ExecStart=/home/philipp/dev/QuantIthaca/.venv/bin/python scripts/run_streamlit_app.py %i
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

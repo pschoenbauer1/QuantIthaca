@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: transparent;
+    overflow: visible;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  #tile {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #tile:active {
+    opacity: 0.8;
+  }
+  .uni-tile {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background-color: #222222;
+    border: 1px solid #444444;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6px;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: #FFFFFF;
+    text-decoration: none;
+  }
+  .uni-tile-icon {
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+  }
+  .uni-row {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background-color: #222222;
+    border: 1px solid #444444;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.95rem;
+    color: #FFFFFF;
+    text-decoration: none;
+  }
+  .uni-tile-photo {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #222222;
+  }
+  .uni-tile-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .uni-tile-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.6);
+    color: #FFFFFF;
+    font-size: 0.65rem;
+    padding: 2px 4px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #menu {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.88);
+    border: 1px solid #888888;
+    border-radius: 8px;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    box-sizing: border-box;
+  }
+  #menu.show {
+    display: flex;
+  }
+  #menu-delete {
+    color: #FF6B6B;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 8px 14px;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="tile"></div>
+  <div id="menu"><div id="menu-delete">🗑 Delete</div></div>
+</div>
+<script>
+  let seq = 0;
+  let pressTimer = null;
+  let longPressFired = false;
+  let startX = 0;
+  let startY = 0;
+  let currentUrl = null;
+  let currentSquare = true;
+  const LONG_PRESS_MS = 500;
+  const MOVE_TOLERANCE = 10;
+
+  function sendMessage(type, extra) {
+    window.parent.postMessage(
+      Object.assign({ type: type, isStreamlitMessage: true }, extra),
+      "*"
+    );
+  }
+
+  function sendAction(action) {
+    seq += 1;
+    sendMessage("streamlit:setComponentValue", { value: { seq: seq, action: action }, dataType: "json" });
+  }
+
+  function showMenu() {
+    document.getElementById("menu").classList.add("show");
+  }
+
+  function hideMenu() {
+    document.getElementById("menu").classList.remove("show");
+  }
+
+  function clearPressTimer() {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+  }
+
+  function onPressStart(x, y) {
+    if (document.getElementById("menu").classList.contains("show")) {
+      return;
+    }
+    longPressFired = false;
+    startX = x;
+    startY = y;
+    clearPressTimer();
+    pressTimer = setTimeout(function () {
+      longPressFired = true;
+      showMenu();
+    }, LONG_PRESS_MS);
+  }
+
+  function onPressMove(x, y) {
+    if (Math.abs(x - startX) > MOVE_TOLERANCE || Math.abs(y - startY) > MOVE_TOLERANCE) {
+      clearPressTimer();
+    }
+  }
+
+  function onPressEnd() {
+    const wasLongPress = longPressFired;
+    clearPressTimer();
+    if (!wasLongPress && !document.getElementById("menu").classList.contains("show")) {
+      if (currentUrl) {
+        window.top.location.href = currentUrl;
+      } else {
+        sendAction("open");
+      }
+    }
+  }
+
+  function resizeFrame(fallback, square) {
+    requestAnimationFrame(function () {
+      if (!square) {
+        sendMessage("streamlit:setFrameHeight", { height: fallback });
+        return;
+      }
+      const width = document.getElementById("wrap").getBoundingClientRect().width || fallback;
+      sendMessage("streamlit:setFrameHeight", { height: width });
+    });
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data || event.data.type !== "streamlit:render") {
+      return;
+    }
+    const args = event.data.args || {};
+    document.getElementById("tile").innerHTML = args.html || "";
+    currentUrl = args.url || null;
+    currentSquare = args.square !== false;
+    resizeFrame(args.size || 100, currentSquare);
+  });
+
+  const tileEl = document.getElementById("tile");
+  tileEl.addEventListener("mousedown", function (e) { onPressStart(e.clientX, e.clientY); });
+  tileEl.addEventListener("mousemove", function (e) { onPressMove(e.clientX, e.clientY); });
+  tileEl.addEventListener("mouseup", onPressEnd);
+  tileEl.addEventListener("mouseleave", clearPressTimer);
+  tileEl.addEventListener("touchstart", function (e) {
+    const t = e.touches[0];
+    onPressStart(t.clientX, t.clientY);
+  }, { passive: true });
+  tileEl.addEventListener("touchmove", function (e) {
+    const t = e.touches[0];
+    onPressMove(t.clientX, t.clientY);
+  }, { passive: true });
+  tileEl.addEventListener("touchend", function (e) {
+    e.preventDefault();
+    onPressEnd();
+  });
+
+  document.getElementById("menu-delete").addEventListener("click", function (e) {
+    e.stopPropagation();
+    hideMenu();
+    sendAction("delete");
+  });
+  document.getElementById("menu").addEventListener("click", function (e) {
+    if (e.target.id === "menu") {
+      hideMenu();
+    }
+  });
+
+  window.addEventListener("resize", function () { resizeFrame(100, currentSquare); });
+
+  sendMessage("streamlit:componentReady", { apiVersion: 1 });
+</script>
+</body>
+</html>

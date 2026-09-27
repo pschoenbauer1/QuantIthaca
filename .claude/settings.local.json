@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/workspace/.venv/bin/python -c \"import nanobind; print\\(nanobind.__file__\\)\")",
+      "Bash(find / -maxdepth 4 -iname \"*glog*\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" https://pypi.org --max-time 5)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" https://github.com --max-time 5)",
+      "Bash(apt list *)",
+      "Bash(dpkg -l)",
+      "Bash(apt-cache policy *)",
+      "Bash(sudo -n true)",
+      "Bash(sudo apt-get update -qq)",
+      "Bash(.venv/bin/python spotify/library.py)",
+      "Bash(tee /tmp/spotify_out.txt)",
+      "WebSearch",
+      "WebFetch(domain:developer.spotify.com)"
+    ]
+  }
+}

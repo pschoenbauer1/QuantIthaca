@@ -1,0 +1,7 @@
+[quantithaca]
+path = "workspace/apps/streamlit/st_main.py"
+port = 8501
+
+[quantsseus-dash]
+path = "quantsseus-dash/dash_main.py"
+port = 10000

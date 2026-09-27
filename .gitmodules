@@ -1,0 +1,3 @@
+[submodule "ai-news-feed"]
+	path = ai-news-feed
+	url = https://github.com/pschoenbauer1/ai-news-feed.git

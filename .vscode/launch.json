@@ -18,6 +18,38 @@
             "program": "${file}",
             "console": "integratedTerminal",
             "justMyCode": true
+        },
+        {
+            "name": "Spotify Library",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/spotify/library.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "envFile": "${workspaceFolder}/.env",
+            "args": [
+                "--play-album",
+                "Sexy Volksmusik"
+            ]
+        },
+        {
+            "name": "News Headlines",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/news/headlines.py",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Weather Forecast",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/weather/forecast.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                "London"
+            ]
         }
     ]
 }

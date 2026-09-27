@@ -1,0 +1,11 @@
+[Unit]
+Description=Run ai-news-sync daily, shortly after the cloud routine finishes
+
+[Timer]
+# 05:30 UTC = 30 min after the cloud routine's 05:00 UTC run, giving it time to push.
+# Expressed in UTC explicitly since we don't know the host's configured system timezone.
+OnCalendar=*-*-* 05:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
