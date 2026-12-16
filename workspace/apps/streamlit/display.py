@@ -35,10 +35,27 @@ def column_config_for_df(df: pd.DataFrame, *, min_width: int = 60, max_width: in
     return config
 
 
-def show_dataframe(df: pd.DataFrame, **kwargs) -> None:
+def show_dataframe(
+    df: pd.DataFrame,
+    *,
+    highlight_mask: pd.Series | None = None,
+    highlight_color: str = "#fff3b0",
+    **kwargs,
+) -> None:
+    config = column_config_for_df(df)
+    data = df
+    if highlight_mask is not None:
+        mask = highlight_mask.reindex(df.index, fill_value=False)
+        style = f"background-color: {highlight_color}"
+
+        def _highlight_row(row):
+            return [style if mask.loc[row.name] else "" for _ in row]
+
+        data = df.style.apply(_highlight_row, axis=1)
+
     st.dataframe(
-        df,
-        column_config=column_config_for_df(df),
+        data,
+        column_config=config,
         width="stretch",
         **kwargs,
     )

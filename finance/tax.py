@@ -11,7 +11,7 @@ from quantithaca.sql_write import sql_write
 from quantithaca.logging import logger
 from quantithaca.utils import dateutils as du
 from quantithaca.utils import pdf_tables
-from quantithaca.finance.pnl import read_pnl, read_bu, read_pnl_categories, TAX_DIRECTORY
+from finance.pnl import read_pnl, read_bu, read_pnl_categories, TAX_DIRECTORY
 
 
 def read_taxrates_aut(year:int):

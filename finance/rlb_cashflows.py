@@ -521,6 +521,9 @@ def write_rlb_cashflows(data):
 
     logger.info(f"Adding {data.shape[0]} rows to finance.rlb_cashflows.")
 
+    data = data.copy()
+    data["is_private"] = False
+
     sql_write(
         data,
         schema="finance",
@@ -538,9 +541,10 @@ def rlb_cashflows_from_csv_to_neondb(directory=RLB_CASHFLOW_DIR):
 
     if data_new.empty:
         logger.info("No new cashflow rows to add.")
-        return
+        return 0
 
     write_rlb_cashflows(data_new)
+    return len(data_new)
 
 if __name__ == "__main__":
     # rlb_cashflows_from_csv_to_neondb()

@@ -13,7 +13,10 @@
       "Bash(.venv/bin/python spotify/library.py)",
       "Bash(tee /tmp/spotify_out.txt)",
       "WebSearch",
-      "WebFetch(domain:developer.spotify.com)"
+      "WebFetch(domain:developer.spotify.com)",
+      "Bash(git -C /workspace status --short -- python workspace/python finance)",
+      "Bash(timeout 20 python3 -c \"\nimport sys\nsys.path.insert\\(0, 'workspace/python'\\)\nsys.path.insert\\(0, '.'\\)\nfrom finance.rlb_cashflows import cashflows_to_pnl, enrich_cashflows, read_rlb_cashflows_sql, save_rlb_cashflows_is_private, write_pnl\nprint\\('rlb_cashflows import OK'\\)\nfrom finance.tax import read_taxrates_aut\nprint\\('tax import OK'\\)\n\" 2>&1)",
+      "Bash(python3 -c ' *)"
     ]
   }
 }

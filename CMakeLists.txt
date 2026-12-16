@@ -86,6 +86,7 @@ nanobind_add_module(core_bind workspace/cpp/src/py/bindings.cpp workspace/cpp/sr
 target_include_directories(core_bind PUBLIC workspace/cpp/src)
 target_link_libraries(core_bind PRIVATE core)
 target_compile_definitions(core_bind PRIVATE PY_BRIDGE_USE_NANOBIND)
+install(TARGETS core_bind LIBRARY DESTINATION .)
 
 
 # ------------------------ Test ------------------------
