@@ -24,3 +24,7 @@ wheelhouse/
 *.egg-info/
 .DS_Store
 Thumbs.db
+
+# Claude Code local settings (personal overrides, not shared)
+.claude/settings.local.json
+workspace/.claude/settings.local.json

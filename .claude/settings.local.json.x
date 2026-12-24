@@ -1,7 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "Bash(chmod +x *)"
+      "Bash(git fetch *)"
     ]
   }
 }
