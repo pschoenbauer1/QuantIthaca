@@ -113,7 +113,9 @@ open class WeatherWidget : AppWidgetProvider() {
             views.setContentDescription(R.id.widget_city, context.getString(R.string.widget_switch_city, city.name))
             if (layout == R.layout.widget) {
                 // Leave room for the temperature and, if shown, the update time beside a long name
-                val room = width - 24 - 45 - if (width < 230) 0 else 100
+                val small = width < 230
+                val room = width - 24 - 36 - if (small) 0 else 100
+                views.setTextViewTextSize(R.id.widget_city, TypedValue.COMPLEX_UNIT_SP, if (small) 15f else 17f)
                 views.setInt(R.id.widget_city, "setMaxWidth", (room * context.resources.displayMetrics.density).toInt())
             }
             views.removeAllViews(R.id.widget_days)
