@@ -15,8 +15,9 @@ services:
       DISABLE_AUTOUPDATER: "1"
     volumes:
       - ..:/workspace
-      - hidden:/workspace/.devcontainer
+      - .:/workspace/.devcontainer:ro
       - claude-code-config:/home/vscode/.claude
+      - gradle-cache:/home/vscode/.gradle
     # Keeps the dev container alive for VS Code to attach to.
     command: sleep infinity
     depends_on:
@@ -39,3 +40,4 @@ networks:
 volumes:
   hidden:
   claude-code-config:
+  gradle-cache:

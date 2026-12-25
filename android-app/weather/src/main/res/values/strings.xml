@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Weather</string>
+    <string name="widget_description">Current temperature and forecast. Tap the city name to switch city.</string>
+    <string name="widget_loading">Loading…</string>
+    <string name="widget_updated">Updated %1$s</string>
+    <string name="widget_switch_city">%1$s, tap for next city</string>
+</resources>

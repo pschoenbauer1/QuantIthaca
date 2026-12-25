@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Weather map</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 14px Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+  #variables { display: flex; gap: 8px; padding-bottom: 8px; }
+  #variables button { flex: 1; padding: 10px; border: 1px solid #546E7A; border-radius: 20px; background: none; color: #fff; font: inherit; }
+  #variables button[aria-pressed=true] { background: #FFCA28; border-color: #FFCA28; color: #000; font-weight: bold; }
+  #stage { position: relative; flex: 1 0 200px; border-radius: 12px; overflow: hidden; }
+  #map { position: absolute; inset: 0; background: #0c0c0c; }
+  #message { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 6px 12px; border-radius: 14px; background: rgba(0,0,0,.75); white-space: nowrap; }
+  #message:empty { display: none; }
+  #message button { margin-left: 8px; border: 0; background: none; color: #FFCA28; font: inherit; font-weight: bold; }
+  #time { display: flex; align-items: center; gap: 12px; padding: 10px 4px 4px; }
+  #time output { width: 92px; font-weight: bold; }
+  #time input { flex: 1; min-width: 0; height: 32px; accent-color: #69F0AE; }
+  #legend { padding: 0 4px 4px; font-size: 11px; color: #B0BEC5; }
+  #bar { height: 8px; border-radius: 4px; }
+  #ticks { display: flex; justify-content: space-between; padding-top: 2px; }
+  .maplibregl-ctrl-attrib { background: rgba(0,0,0,.6) !important; color: #B0BEC5; font-size: 10px; }
+  .maplibregl-ctrl-attrib a { color: #B0BEC5 !important; }
+  .maplibregl-ctrl-attrib-button { filter: invert(1); }
+</style>
+</head>
+<body>
+<div id="variables">
+  <button data-variable="precipitation">Rain &amp; snow</button>
+  <button data-variable="temperature_2m">Temperature</button>
+</div>
+<div id="stage"><div id="map"></div><div id="message" role="status"></div></div>
+<div id="time"><output for="slider"></output><input id="slider" type="range" min="0" max="0" value="0" aria-label="Forecast time"></div>
+<div id="legend"><div id="bar"></div><div id="ticks"></div></div>
+<script type="module" src="map.js"></script>
+</body>
+</html>
