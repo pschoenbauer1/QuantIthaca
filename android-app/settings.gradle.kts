@@ -7,3 +7,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "AndroidApp"
 include(":weather")
+include(":alarm")

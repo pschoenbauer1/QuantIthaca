@@ -1,17 +1,23 @@
 #!/usr/bin/env bash
-# Render the Weather app's screens to PNG files without a device, using Robolectric in a throwaway copy.
-# Usage: bash render.sh <output folder>
+# Render an app's screens to PNG files without a device, using Robolectric in a throwaway copy.
+# Usage: bash render.sh <output folder> [weather|alarm]
 set -euo pipefail
 out="$(mkdir -p "${1:?usage: render.sh <output folder>}" && cd "$1" && pwd)"
+module="${2:-weather}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 src="$(cd "$here/../../../../android-app" && pwd)"
 work="$HOME/android-render"
 mkdir -p "$work"
 rsync -a --delete --exclude=local.properties --exclude=gradle/gradle-daemon-jvm.properties \
     --exclude=build/ --exclude=.gradle/ --exclude=.kotlin/ --exclude=.idea/ "$src/" "$work/"
-cp "$here/RenderTest.kt" "$work/weather/src/test/java/com/quantithaca/weather/"
+case "$module" in
+    weather) test=RenderTest.kt package=weather ;;
+    alarm) test=AlarmRenderTest.kt package=psspotify ;;
+    *) echo "unknown module: $module" >&2; exit 1 ;;
+esac
+cp "$here/$test" "$work/$module/src/test/java/com/quantithaca/$package/"
 
-cat >> "$work/weather/build.gradle.kts" <<EOF
+cat >> "$work/$module/build.gradle.kts" <<EOF
 
 android.testOptions.unitTests.isIncludeAndroidResources = true
 
@@ -35,5 +41,5 @@ EOF
 
 cd "$work"
 trap "bash ./gradlew --stop >/dev/null" EXIT
-bash ./gradlew --console=plain --no-build-cache testDebugUnitTest --tests '*RenderTest'
+bash ./gradlew --console=plain --no-build-cache ":$module:testDebugUnitTest" --tests '*RenderTest'
 ls -l "$out"
