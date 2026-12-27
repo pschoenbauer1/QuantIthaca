@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render an app's screens to PNG files without a device, using Robolectric in a throwaway copy.
-# Usage: bash render.sh <output folder> [weather|alarm]
+# Usage: bash render.sh <output folder> [weather|alarm|ps-spotify]
 set -euo pipefail
 out="$(mkdir -p "${1:?usage: render.sh <output folder>}" && cd "$1" && pwd)"
 module="${2:-weather}"
@@ -13,6 +13,7 @@ rsync -a --delete --exclude=local.properties --exclude=gradle/gradle-daemon-jvm.
 case "$module" in
     weather) test=RenderTest.kt package=weather ;;
     alarm) test=AlarmRenderTest.kt package=psspotify ;;
+    ps-spotify) test=FoldersRenderTest.kt package=psfolders ;;
     *) echo "unknown module: $module" >&2; exit 1 ;;
 esac
 cp "$here/$test" "$work/$module/src/test/java/com/quantithaca/$package/"
@@ -40,6 +41,7 @@ tasks.withType<Test>().configureEach {
 EOF
 
 cd "$work"
+export ORG_GRADLE_PROJECT_spotifyFoldersClientId=none # any value, so that the app offers to sign in
 trap "bash ./gradlew --stop >/dev/null" EXIT
 bash ./gradlew --console=plain --no-build-cache ":$module:testDebugUnitTest" --tests '*RenderTest'
 ls -l "$out"

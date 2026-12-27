@@ -26,6 +26,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":spotify"))
     // From github.com/spotify/android-sdk; Spotify doesn't publish it to a Maven repository
     implementation(files("libs/spotify-app-remote-release-0.8.0.aar"))
     implementation(libs.gson) // used by the Spotify library

@@ -8,3 +8,5 @@ dependencyResolutionManagement {
 rootProject.name = "AndroidApp"
 include(":weather")
 include(":alarm")
+include(":ps-spotify")
+include(":spotify")

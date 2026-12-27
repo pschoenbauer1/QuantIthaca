@@ -1,6 +1,6 @@
 ---
 name: android-app
-description: Build, test, change and run the Android apps in android-app/ (Weather - forecast, overview, map, home screen widgets; Alarm, shown as ps-clock - clock, stopwatch and alarms that play Spotify). Use for any work on the Android app, its widgets or its map, for adding another Android app, for emulator or phone setup, for Spotify sign-in or playback problems, and for dev container or proxy problems with Gradle.
+description: Build, test, change and run the Android apps in android-app/ (Weather - forecast, overview, map, home screen widgets; Alarm, shown as ps-clock - clock, stopwatch and alarms that play Spotify; ps-spotify - Spotify albums and playlists in folders). Use for any work on the Android app, its widgets or its map, for adding another Android app, for emulator or phone setup, for Spotify sign-in or playback problems, and for dev container or proxy problems with Gradle.
 ---
 
 # Android apps in this repo
@@ -28,9 +28,10 @@ The script builds a copy in `~/android-build`. Don't run Gradle in `android-app/
 ```bash
 bash .claude/skills/android-app/scripts/render.sh /tmp/shots         # Weather; uses live forecasts
 bash .claude/skills/android-app/scripts/render.sh /tmp/shots alarm   # Alarm; also tests ring, snooze and stop
+bash .claude/skills/android-app/scripts/render.sh /tmp/shots ps-spotify   # also tests moving, undo and backup
 ```
 
-Runs `scripts/RenderTest.kt` (or `AlarmRenderTest.kt`) with Robolectric in a throwaway copy and writes PNGs. Edit that test to cover the screen being changed, then look at the images. It can also drive the UI with Compose test calls (click, type, wait). WebView content, so the map, stays blank here.
+Runs `scripts/RenderTest.kt` (or `AlarmRenderTest.kt`, `FoldersRenderTest.kt`) with Robolectric in a throwaway copy and writes PNGs. Edit that test to cover the screen being changed, then look at the images. It can also drive the UI with Compose test calls (click, type, wait). WebView content, so the map, stays blank here.
 
 For the map page use a headless browser; `scripts/map-test.mjs` explains the setup in its header. HTML text does not show in its screenshots (no fonts), so read labels from the DOM.
 
@@ -78,7 +79,7 @@ Shown as **ps-clock** on the phone (`app_name`). The module is still `:alarm`, a
 | `AlarmScheduler.kt` | `setAlarmClock`, and the receivers for due alarms, restarts and clock changes |
 | `RingService.kt` | Foreground service while ringing: Spotify, or the alarm tone as fallback |
 | `SpotifyPlayer.kt` | Playback through the installed Spotify app (App Remote SDK, `libs/*.aar`) |
-| `SpotifyApi.kt` | Web API: sign-in (PKCE), search, own playlists, recently played, sorting |
+| `SpotifyApi.kt` | Web API through the shared `:spotify` module: search, own playlists, recently played, sorting |
 | `Clock.kt` | Current time and stopwatch |
 | `TimeField.kt` | Typing the hour and minute digit by digit |
 | `MainActivity.kt` | Main page, Try alarm, saving, asking for Spotify's permission |
@@ -128,6 +129,76 @@ The ringing screen shows the reason, with the exact error in brackets. More deta
 | "accepted the request but played nothing" | Check in the Spotify app that the playlist plays there |
 
 Real sign-in, search and playback can't be tested in the container; ask the user to use Try alarm on the phone. As of December 2026 the user hadn't yet confirmed that playback works.
+
+## ps-spotify module (`com.quantithaca.psfolders`)
+
+Spotify's albums and playlists in one folder tree, with playback through the Spotify app. Spotify itself only allows playlists in folders, and moving them is awkward; that is why this app exists.
+
+The package, the redirect URI and the property `spotifyFoldersClientId` keep the app's first name, ps-folders: ps-clock already has the `psspotify` package, and two apps can't share one.
+
+| File | Contents |
+|---|---|
+| `Folders.kt` | Immutable folder tree and placements by URI; undo returns to the previous one |
+| `FolderStore.kt` | `folders.json`, folder pictures, backup files, and caches of Spotify's data: `library.json` and `tracks/` (songs per album or playlist opened) |
+| `Library.kt` | Web API requests and parsing |
+| `Player.kt` | App Remote connection, playback controls |
+| `Model.kt` | State and actions behind all screens; `list` filters, searches and sorts |
+| `FolderPage.kt`, `MovePage.kt`, `ItemPage.kt`, `MainActivity.kt` | Screens, notices, mini player |
+
+`android-app/spotify/` is a library module with the sign-in and requests for both Spotify apps, so test both after changing it. It can't contain the App Remote `.aar`, which stays in `alarm/libs`.
+
+### Behaviour the user chose
+
+- Press and hold to select, then Move; no drag and drop. Each item is in one folder only.
+- Everything not in a folder is under Unsorted. The user started fresh, without importing Spotify's folders.
+- A mini player, but no search of Spotify's catalogue: that stays in the Spotify app.
+- "Select all" takes albums and playlists, not folders. Deleting a folder moves its contents up a level.
+- Folders and music are set apart by headings and a gap, on a plain black background; the user turned down a grey block and a dividing line.
+- Folder style (⋮ on the Library page): a list, or square tiles with the name and, in small print and brackets, the number of things inside. The three dots on tiles are small too. Search results are always a list.
+- Tapping the song in the mini player opens the Spotify app, on whatever page it last showed.
+- Folder pictures are chosen by the user from the phone (⋮ > Choose picture). Generating them with the Claude API was considered and dropped.
+
+### Dashboard
+
+Its own app in the Spotify dashboard, separate from the alarm's, with the Web API and Android SDK:
+
+- Redirect URI `quantithaca-ps-folders://callback`
+- Package `com.quantithaca.psfolders` with the SHA-1 of the installed build: from `.\gradlew :ps-spotify:signingReport`, or from the app's own error message
+- Client ID in `spotifyFoldersClientId` in `gradle.properties`; never the secret, which looks the same
+
+### Things that are easy to break
+
+- **Never call `.await()` on a Spotify `CallResult`.** It is the SDK's blocking function and freezes the app for good, as answers arrive on the main thread. An extension function of that name is silently ignored in its favour. Use `result()` in `Player.kt`; `PlayerTest` covers this.
+- **`UserNotAuthorizedException`** ("complete the auth-flow") can mean that the dashboard has another package name or SHA-1 (spotify/android-sdk issue 384). The library still loads then, as the browser sign-in doesn't check them. This happened here, and correcting the dashboard got past it. The app shows the values of the installed build.
+- **Spotify's API has no folders,** so these exist only in this app. Uninstalling loses them unless exported.
+- **Placements outlive items** that disappear from Spotify; don't clean them up when refreshing.
+- **Unused pictures** are deleted only at the next start, as undoing may need them. Backups contain the pictures.
+- **Requests are limited** by Spotify, without published numbers: the library refreshes by itself at most once an hour.
+- **Songs are listed only for the user's own playlists;** Spotify refuses others with 403 or 404.
+- **Playback stays on the device Spotify is using;** the user asked for this. Everything is played through the Web API, which targets the active device. Only if it answers 404 (none active) does the app switch to the phone.
+- **Without internet,** the stored library and the songs of anything opened before are shown, and playing is tried through the Spotify app (App Remote). On the user's phone Spotify refused that offline (26 December 2026), so the app then opens the album in Spotify, which works. Developers report that it may accept with its own offline mode on.
+- **Recognising "no internet":** look through the whole chain of causes for `UnknownHostException` (`tryOnline`), as coroutines can wrap an exception in a copy of itself.
+- **Which albums are downloaded** is not available to other apps.
+- **Shuffle** picks the first song itself: through the Web API, shuffling only affects the songs after it.
+- **Starting at a track** goes through the Web API (`/me/player/play` with an offset), as `skipToIndex` is unreliable.
+- **Policy:** Spotify forbids replicating its core experience without approval. Raise this before the app is published or shared.
+
+### Render test
+
+- Dialogs with a text field never come to rest in Robolectric, whatever the app does, so names are set through `Model`.
+- Pictures loaded by Coil arrive late, so wait for them before a screenshot. The test also sets `allowHardware(false)` as a precaution.
+- All parts run in one test: Android's view model factory gives later tests the first one's application, and so its files.
+
+### Not yet confirmed on the phone (27 December 2026)
+
+Confirmed by the user: sign-in, loading the library, playing an album (before playback moved to the Web API), and Open in Spotify without internet. Still open; update this list when the user reports back:
+
+- Playing on another active device without moving to the phone
+- Shuffle, starting at a chosen song, and the mini player: its buttons, also while another device plays, and tapping the song
+- Without internet: stored songs shown, the album opening in Spotify after Play, and whether Play works directly with Spotify's offline mode on
+- The dialogs for naming folders, and choosing a folder picture
+- Whether playlists inside Spotify's own folders are listed; some forum users say the API leaves them out
+- ps-clock after its sign-in code moved to `:spotify`: still signed in, Try alarm works
 
 ## Add another app
 
