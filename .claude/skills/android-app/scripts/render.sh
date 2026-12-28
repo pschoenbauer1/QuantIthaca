@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Render an app's screens to PNG files without a device, using Robolectric in a throwaway copy.
-# Usage: bash render.sh <output folder> [weather|alarm|ps-spotify]
+# Usage: bash render.sh <output folder> [weather|alarm|ps-spotify|ps-chess|ps-mastermind]
 set -euo pipefail
 out="$(mkdir -p "${1:?usage: render.sh <output folder>}" && cd "$1" && pwd)"
 module="${2:-weather}"
@@ -14,6 +14,8 @@ case "$module" in
     weather) test=RenderTest.kt package=weather ;;
     alarm) test=AlarmRenderTest.kt package=psspotify ;;
     ps-spotify) test=FoldersRenderTest.kt package=psfolders ;;
+    ps-chess) test=ChessRenderTest.kt package=pschess ;;
+    ps-mastermind) test=MastermindRenderTest.kt package=psmastermind ;;
     *) echo "unknown module: $module" >&2; exit 1 ;;
 esac
 cp "$here/$test" "$work/$module/src/test/java/com/quantithaca/$package/"

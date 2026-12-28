@@ -37,38 +37,51 @@ private class Marker(val hour: Int, val temperature: Double, val code: Int)
 
 private class HourLabel(val hour: Int, val text: String)
 
-/** The whole forecast, with one marker per day at the middle of its temperature range. */
+/** The forecast from today on, with one marker per day at the middle of its temperature range. */
 @Composable
 fun WeekChart(forecast: Forecast, modifier: Modifier = Modifier, now: Instant = Instant.now()) {
+    val days = forecast.daysFrom(now)
+    val start = (forecast.days.size - days.size) * 24
     WeatherChart(
-        hours = forecast.days.size * 24,
-        temperature = forecast.temperature,
-        rain = forecast.rain,
-        snowfall = forecast.snowfall,
-        markers = forecast.days.mapIndexed { i, day -> Marker(i * 24 + 12, (day.low + day.high) / 2, day.code) },
-        labels = forecast.days.mapIndexed { i, day -> HourLabel(i * 24 + 12, day.date.format(DayFormat)) },
-        dividers = (1 until forecast.days.size).map { it * 24 },
-        description = forecast.days.joinToString { "${it.date.format(DayFormat)}: ${it.summary}" },
-        now = hoursSinceStart(forecast, now),
+        hours = days.size * 24,
+        temperature = forecast.temperature.drop(start),
+        rain = forecast.rain.drop(start),
+        snowfall = forecast.snowfall.drop(start),
+        markers = days.mapIndexed { i, day -> Marker(i * 24 + 12, (day.low + day.high) / 2, day.code) },
+        labels = days.mapIndexed { i, day -> HourLabel(i * 24 + 12, day.date.format(DayFormat)) },
+        dividers = (1 until days.size).map { it * 24 },
+        description = days.joinToString { "${it.date.format(DayFormat)}: ${it.summary}" },
+        now = hoursSinceStart(forecast, now) - start,
         modifier = modifier,
     )
 }
 
-/** The first day hour by hour, with a weather symbol every three hours. */
+private const val HOURS_BEFORE = 6
+private const val HOURS_AFTER = 24
+
+/** The last 6 and the next 24 hours, with a weather symbol every three hours and a line at midnight. */
 @Composable
 fun DayChart(forecast: Forecast, modifier: Modifier = Modifier, now: Instant = Instant.now()) {
-    val markers = (0 until 24 step 3).filter { it < forecast.codes.size }
-        .map { Marker(it, forecast.temperature[it], forecast.codes[it]) }
+    val start = forecast.hourIndex(now) - HOURS_BEFORE
+    val hours = HOURS_BEFORE + HOURS_AFTER + 1 // the current hour has partly passed, so one more to show 24 full ones
+    // Hours outside the forecast, if it is old, stay empty
+    fun window(values: List<Double>, count: Int) = List(count) { values.getOrElse(start + it) { Double.NaN } }
+    fun clock(hour: Int) = (start + hour).mod(24)
+
+    val temperature = window(forecast.temperature, hours + 1) // up to the end of the last hour
+    val ticks = (0..hours).filter { clock(it) % 3 == 0 }
+    val markers = ticks.filter { it < hours && start + it in forecast.codes.indices }
+        .map { Marker(it, temperature[it], forecast.codes[start + it]) }
     WeatherChart(
-        hours = 24,
-        temperature = forecast.temperature.take(25), // up to midnight
-        rain = forecast.rain.take(24),
-        snowfall = forecast.snowfall.take(24),
+        hours = hours,
+        temperature = temperature,
+        rain = window(forecast.rain, hours),
+        snowfall = window(forecast.snowfall, hours),
         markers = markers,
-        labels = (0..24 step 3).map { HourLabel(it, String.format(Locale.ROOT, "%02d", it)) },
-        dividers = emptyList(),
-        description = markers.joinToString { "${it.hour}:00: ${tickLabel(it.temperature)}°C ${describe(it.code)}" },
-        now = hoursSinceStart(forecast, now),
+        labels = ticks.map { HourLabel(it, String.format(Locale.ROOT, "%02d", clock(it))) },
+        dividers = ticks.filter { clock(it) == 0 && it in 1 until hours },
+        description = markers.joinToString { "${clock(it.hour)}:00: ${tickLabel(it.temperature)}°C ${describe(it.code)}" },
+        now = hoursSinceStart(forecast, now) - start,
         modifier = modifier,
     )
 }

@@ -48,12 +48,15 @@ data class Day(
         get() = String.format(Locale.ROOT, "%.0f-%.0f°C %s", low, high, describe(code))
 }
 
-/** Returns Open-Meteo's reply, for [parseForecast]. Blocking network call: run it off the main thread. */
+/**
+ * Returns Open-Meteo's reply, for [parseForecast]: yesterday, then [totalDays] from today on.
+ * Blocking network call: run it off the main thread.
+ */
 fun fetchForecast(city: City, totalDays: Int = 7): String = httpGet(
     "$FORECAST_URL?latitude=${city.latitude}&longitude=${city.longitude}" +
         "&hourly=temperature_2m,weathercode,rain,showers,snowfall,precipitation" +
         "&daily=temperature_2m_max,temperature_2m_min,weathercode,precipitation_sum,sunshine_duration" +
-        "&forecast_days=$totalDays&timezone=auto",
+        "&past_days=1&forecast_days=$totalDays&timezone=auto",
 )
 
 fun parseForecast(json: String): Forecast {

@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.IOException
+import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -222,13 +223,13 @@ fun WeatherScreen(
             // Sized so that both charts fit on a phone screen without scrolling
             val chart = Modifier.fillMaxWidth().height(215.dp)
             Text(
-                "Today in ${city.name}" + if (city.area.isEmpty()) "" else ", ${city.area}",
+                "Next 24 hours in ${city.name}" + if (city.area.isEmpty()) "" else ", ${city.area}",
                 fontSize = 17.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             DayChart(forecast, chart)
-            Text("Next ${forecast.days.size} days", fontSize = 17.sp)
+            Text("Next ${forecast.daysFrom(Instant.now()).size} days", fontSize = 17.sp)
             WeekChart(forecast, chart)
             Legend()
         } else if (error == null) {

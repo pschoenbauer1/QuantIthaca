@@ -1,0 +1,330 @@
+# Basic mates
+
+## Two rooks
+Drive the king to the edge, one row at a time.
+
+page 8/8/8/4k3/8/8/8/RR4K1 w | White wins
+arrows a1a4
+One rook holds a row that the king can't cross. The other gives check on the next row and pushes the king back. Then they swap roles, like feet on a ladder.
+When the king comes close to a rook, move that rook to the far side of the same row.
+moves Ra4 Kd5 Rb5+ Kc6 Rg5 Kd6 Ra6+ Kd7 Rg7+ Kd8 Ra8#
+
+mate white 8/8/8/4k3/8/8/8/RR4K1 w
+mate white 8/3k4/8/8/R7/7R/8/K7 w
+
+## Queen
+Shrink the king's space with the queen, then bring your own king.
+
+page 8/8/8/4k3/8/8/8/3QK3 w | White wins
+The queen can push the king to the edge by herself: keep her a knight's move away from it, and copy its steps. No checks are needed.
+Once the king is on the edge, fence it in there and bring your king. The queen can't mate alone.
+moves Qg4 Kd5 Qf4 Kc5 Qe4 Kb5 Qd4 Ka5 Qb2 Ka6 Kd2 Ka5 Kc3 Ka6 Kc4 Ka5 Qb5#
+
+page k7/8/1Q6/8/8/8/8/4K3 b | Draw
+marks a7 b7 b8
+The one danger is stalemate. Here Black has no move and isn't in check, so it's a draw. Before each quiet move near the edge, check that the king still has a square.
+
+mate white 8/8/8/4k3/8/8/8/3QK3 w
+mate white 8/8/3k4/8/8/8/6K1/Q7 w
+
+## Rook
+King and rook work together: the rook fences in, the king pushes.
+
+page 4k3/8/4K3/8/8/8/8/R7 w | White wins
+arrows a1a8
+marks d7 e7 f7
+This is the mate to aim for. The kings face each other with one square between them, so White's king covers all the ways out, and the rook gives check on the edge.
+moves Ra8#
+
+page 5k2/R7/4K3/8/8/8/8/8 b | White wins
+The rook keeps the king on the last row. Your king follows it, a knight's move away, and waits until it has to step in front of you.
+moves Kg8 Kf6 Kh8 Kg6 Kg8 Ra8#
+
+page 3k4/7R/4K3/8/8/8/8/8 w | White wins
+arrows h7g7
+Sometimes it's your move, but you want it to be Black's. Then make a waiting move with the rook along its row. The fence stays, and Black's king has to give way.
+moves Rg7 Kc8 Kd6 Kb8 Kc6 Ka8 Kb6 Kb8 Rg8#
+
+mate white 5k2/R7/4K3/8/8/8/8/8 b
+mate white 8/8/3k4/8/3K4/8/8/7R w
+mate white 8/8/8/4k3/8/8/8/R3K3 w
+
+## Two bishops
+Side by side, the bishops build a wall. Mate happens in a corner.
+
+page 8/8/3k4/8/3BB3/3K4/8/8 b | White wins
+marks c5 d5 e5 f5
+On neighbouring diagonals, the bishops form a wall that the king can't cross. Move the wall forward step by step, with your king helping in the middle, and push the king to an edge and then into a corner. Any corner will do.
+
+page 1k6/8/1K6/6B1/6B1/8/8/8 w | White wins
+This is how it ends: your king a knight's move from the corner, and two checks in a row.
+moves Bf4+ Ka8 Bf3#
+
+mate white 1k6/8/2K5/6B1/6B1/8/8/8 w
+mate white 8/8/8/4k3/8/8/8/2B1KB2 w
+
+## Bishop and knight
+The hardest basic mate. It only works in a corner of the bishop's colour.
+
+page 1k6/8/1K6/2N5/6B1/8/8/8 w | White wins
+marks a8
+The bishop stands on light squares, so mate has to happen in a light corner: a8 or h1. The knight takes the dark square next to the corner, and the bishop gives mate.
+moves Na6+ Ka8 Bf3#
+
+page 6k1/5N2/5K2/5B2/8/8/8/8 b | White wins
+marks a8 h8
+The king runs to the wrong corner, where it's safe. From there, drive it along the edge to the right one. The knight walks a W: f7, e5, d7, and later c5 or b5. Bishop and king close the gaps.
+It takes practice: you have 50 moves, and good play needs at most 33.
+moves Kf8 Bh7 Ke8 Ne5 Kd8 Ke6 Kc7 Nd7 Kb7 Bd3 Kc6 Ba6 Kc7 Bb5 Kd8 Nf6 Kc7 Nd5+
+
+mate white 1k6/8/2K5/8/2N3B1/8/8/8 w
+mate white 6k1/5N2/5K2/5B2/8/8/8/8 b
+
+# Pawn endings
+
+## The square of the pawn
+Can the king catch the pawn? You can see it without counting moves.
+
+page 8/8/8/8/P4k2/8/8/7K b | Draw
+marks a4 b4 c4 d4 e4 e5 e6 e7 e8 d8 c8 b8 a8 a5 a6 a7
+Draw a square from the pawn to its last row, equally wide to the king's side. If the king can step into it, it catches the pawn.
+Black to move steps in, and is just in time.
+moves Ke5 a5 Kd6 a6 Kc7 a7 Kb7
+
+page 8/8/8/8/P4k2/8/8/7K w | White wins
+marks a5 b5 c5 d5 d6 d7 d8 c8 b8 a8 a6 a7
+With White to move, the pawn advances and the square gets smaller. The king stays outside, and the pawn becomes a queen.
+A pawn on its first square counts as if it stood one step further, as it may move two squares.
+moves a5 Ke5 a6 Kd6 a7 Kc7 a8=Q
+
+page 7K/8/k1P5/7p/8/8/8/8 w | Draw
+marks h1 h2 h3 h4 h5 g1 f1 e1 d1 d2 d3 d4 d5 e5 f5 g5
+Réti's famous study. White's king is far outside the square, and Black's king is about to stop the c-pawn. But walking down the diagonal does two things at once: it gets nearer to one pawn and helps the other.
+moves Kg7 h4 Kf6 Kb6 Ke5 h3 Kd6 h2 c7 h1=Q c8=Q
+
+draw black 8/8/8/8/P4k2/8/8/7K b
+draw white 7K/8/k1P5/7p/8/8/8/8 w
+
+## Opposition and key squares
+King and pawn against king: the most important ending of all.
+
+page 8/8/4k3/8/4K3/4P3/8/8 b | White wins
+When the kings face each other with one square between them, the side that does not have to move has the opposition. Here it's Black's turn, so Black's king has to step aside and lets White's pass.
+moves Kd6 Kf5 Ke7 Ke5 Kd7 Kf6 Ke8 Ke6
+
+page 8/8/4k3/8/4K3/4P3/8/8 w | Draw
+The same position with White to move is only a draw. White can't get past.
+moves Kf4 Kf6 e4 Ke6 e5 Ke7 Kf5 Kf7 e6+ Ke7 Ke5 Ke8 Kd6 Kd8 e7+ Ke8 Ke6
+
+page 8/4k3/8/4K3/4P3/8/8/8 b | White wins
+marks d6 e6 f6
+Each pawn has key squares: if your king gets to one of them, you win. For a pawn that hasn't crossed the middle, they are the three squares two rows ahead of it. So the king goes first, and the pawn follows.
+moves Kd7 Kf6 Ke8 Ke6 Kd8 Kf7
+
+page 8/8/4k3/8/4K3/8/4P3/8 w | White wins
+arrows e2e3
+A spare pawn move is worth gold: it hands the turn to Black, and White has the opposition. That's one more reason not to rush the pawn forward.
+moves e3 Kd6 Kf5 Ke7 Ke5 Kd7 Kf6
+
+page 8/4k3/4P3/4K3/8/8/8/8 b | Draw
+arrows e7e8
+The defender's rule: go straight back, not to the side. Then you can face White's king whichever way it comes.
+moves Ke8 Kd6 Kd8 e7+ Ke8 Ke6
+
+page k7/8/8/1K6/P7/8/8/8 w | Draw
+A pawn on the edge can't win if the defending king reaches the corner: it simply can't be driven out.
+moves Kb6 Kb8 a5 Ka8 a6 Kb8 a7+ Ka8 Ka6
+
+win white 8/8/4k3/8/4K3/8/4P3/8 w
+win white 8/4k3/8/8/8/8/4P2K/8 w
+win white 8/8/8/5k2/8/8/2P3K1/8 w
+draw black 8/4k3/4P3/4K3/8/8/8/8 b
+draw black 8/8/8/4k3/4P3/4K3/8/8 b
+
+## Waiting and losing a move
+In pawn endings, having to move is often what loses.
+
+page 8/8/8/3Kp3/4Pk2/8/8/8 b | White wins
+Each king guards its own pawn and attacks the other. Whoever has to move loses the pawn and the game. This is called mutual zugzwang.
+moves Kg3 Kxe5
+
+page 2k5/8/2P5/p2K4/P7/8/8/8 w | White wins
+marks c4 d4 d5
+White would win if it were Black's turn. So White walks a triangle, d5, c4, d4 and back to d5. Black has only two good squares and can't do the same.
+moves Kc4 Kd8 Kd4 Kc8 Kd5 Kc7 Kc5 Kc8 Kb6
+
+win white 2k5/8/2P5/p2K4/P7/8/8/8 w
+win white 6K1/8/8/4p3/4P2k/8/8/8 w
+
+## Outside passed pawn
+A pawn far from the others is a decoy.
+
+page 8/6pp/3k4/1P6/3K4/8/6PP/8 w | White wins
+arrows b5b6
+Both sides have two pawns on the right, but White also has one far away on the left. White gives it up: while Black's king goes to take it, White's king is much nearer to the other pawns.
+moves b6 Kc6 b7 Kxb7 Ke5 Kc6 Ke6
+
+win white 8/6pp/3k4/1P6/3K4/8/6PP/8 w
+win black 8/1pp5/8/3k3p/8/3K4/1PP5/8 b
+
+## Breakthrough
+Give up pawns to let one through.
+
+page 6k1/ppp5/8/PPP5/8/8/8/6K1 w | White wins
+arrows b5b6
+Three pawns against three, and White's are far advanced. The middle one goes first. Whichever way Black takes, the next sacrifice opens the way for the last pawn.
+moves b6 cxb6 a6 bxa6 c6
+
+page 6k1/ppp5/8/PPP5/8/8/8/6K1 w | White wins
+If Black takes the other way, use the other side.
+moves b6 axb6 c6 bxc6 a6
+
+win white 6k1/ppp5/8/PPP5/8/8/8/6K1 w
+win black 6k1/8/8/8/5ppp/8/5PPP/1K6 b
+
+# Queen against pawn
+
+## Pawn one step from promotion
+Usually won, except against two kinds of pawn.
+
+page 8/8/8/8/8/1K6/3pk3/7Q w | White wins
+With her king near, the queen wins easily. The hard case is when the king is far away.
+
+page K7/8/8/8/4Q3/8/3pk3/8 b | White wins
+The queen gives checks until Black's king has to stand in front of its own pawn. Each time that happens, the pawn can't move, and White's king comes one step closer.
+moves Kf2 Qd3 Ke1 Qe3+ Kd1 Kb7
+
+page 8/8/K7/8/8/1Q6/p7/k7 b | Draw
+A pawn on the edge draws: Black's king goes to the corner, where it has no moves. White never gets time to bring the king closer, as this is stalemate.
+
+page 8/8/K7/8/8/1Q6/2p5/1k6 b | Draw
+arrows b1a1
+marks a1 c2
+A bishop's pawn draws too, by a trick: the king goes to the corner and leaves the pawn to the queen. If she takes it, it's stalemate.
+moves Ka1 Qxc2
+
+win white 1K4Q1/8/8/8/8/8/3p4/4k3 w
+draw black K7/8/8/8/8/1Q6/p7/1k6 b
+draw black 8/8/K7/8/8/1Q6/2p5/1k6 b
+
+# Rook endings
+
+## Building a bridge
+The winning method known as the Lucena position.
+
+page 1K1k4/1P6/8/8/8/8/r7/2R5 w | White wins
+The pawn is one step from promotion, but White's own king is in its way, and when it comes out, Black gives checks from behind.
+First drive Black's king one file away. Then put the rook on the fourth row. When the checks come, the rook steps in between: that's the bridge.
+moves Rd1+ Ke7 Rd4 Ra1 Kc7 Rc1+ Kb6 Rb1+ Kc6 Rc1+ Kb5 Rb1+ Rb4
+
+win white 1K1k4/1P6/8/8/8/8/r7/2R5 w
+win white 4K3/4P1k1/8/8/8/8/3r4/5R2 w
+win black 5r2/7R/8/8/8/8/6p1/4K1k1 b
+
+## Third-row defence
+How to hold rook against rook and pawn: the Philidor position.
+
+page 4k3/7R/r7/3KP3/8/8/8/8 w | Draw
+marks a6 b6 c6 d6 e6 f6 g6 h6
+Black's king stands in front of the pawn, and the rook guards the row that White's king wants to enter. As long as the pawn stays back, Black just moves the rook along this row.
+Once the pawn steps onto the row, White's king has no shelter any more. Now the rook goes far back and gives checks from behind.
+moves e6 Ra1 Kd6 Rd1+ Ke5 Re1+ Kf6 Rf1+
+
+draw black 4k3/7R/r7/3KP3/8/8/8/8 b
+draw black 3k4/7R/8/2KP4/8/8/8/r7 b
+draw white 8/8/8/8/3kp3/R7/7r/4K3 w
+
+## Rook's pawn: defence from the side
+A pawn on the edge, with its own rook in front of it: the Vancura position.
+
+page R7/6k1/P4r2/8/4K3/8/8/8 w | Draw
+arrows f6a6
+marks g7 h7
+White's rook is stuck guarding the pawn. Black's rook attacks it from the side and gives checks when White's king comes near. Black's king stays on g7 or h7, where the other rook can't reach it with a useful check.
+If the pawn moves on to a7, the rook goes behind it.
+moves Kd5 Rf5+ Kc4 Rf6 Kb5 Rf5+ Kb6 Rf6+
+
+draw black R7/6k1/P4r2/8/2K5/8/8/8 b
+
+## Rook against pawn
+The rook wins if it can hold back the king.
+
+page 6K1/8/3kp3/R7/8/8/8/8 b | White wins
+marks a5 b5 c5 d5 e5 f5 g5 h5
+The rook cuts off Black's king on White's fifth row. If the pawn moves on without its king, it gets lost. So Black can only wait, while White's king walks back and helps to win the pawn.
+moves Kc6 Kf7 Kd6 Kf6
+
+win white 6K1/8/3kp3/R7/8/8/8/8 b
+win white 7R/8/8/8/3p3K/8/4k3/8 w
+
+# Bishops and knights
+
+## Wrong bishop
+Bishop and pawn against a bare king, and still a draw.
+
+page 7k/8/5K2/7P/8/3B4/8/8 w | Draw
+marks h8
+A pawn on the edge needs a bishop that controls the corner where it promotes. This bishop runs on light squares, and h8 is dark. The king sits in the corner and can't be driven out, only stalemated.
+moves Kg6 Kg8 h6 Kh8 h7
+
+page 7k/8/5K2/7P/8/4B3/8/8 w | White wins
+With the dark-squared bishop it's an easy win.
+moves Kg6 Kg8 Bd4 Kf8 h6
+
+draw black 8/5k2/8/5K1P/8/3B4/8/8 b
+win white 7k/8/5K2/7P/8/4B3/8/8 w
+
+## Bishops of opposite colours
+Even two extra pawns may not be enough.
+
+page 8/2b1k3/8/3PP3/3KB3/8/8/8 w | Draw
+marks d6
+Each bishop controls squares that the other can never touch. Black blocks the pawns on dark squares, and White's bishop can't do anything about it.
+Here Black's bishop attacks e5, so the pawns have to commit themselves, and are then blocked on d6.
+moves e6 Bh2 Kc5 Bg1+ Kc6 Bh2
+
+draw black 8/2b1k3/8/3PP3/3KB3/8/8/8 b
+
+# Unequal pieces
+
+## Queen against rook
+Won, but only by force. This is the position to know.
+
+page 1k6/1r6/2K5/Q7/8/8/8/8 b | White wins
+Black's rook protects the king, but it's Black's move. Every rook move leaves the king, and the queen wins the rook with a double attack a few checks later.
+moves Rb1 Qd8+ Ka7 Qd4+ Kb8 Qh8+ Ka7 Qh7+
+
+page 1k6/1r6/2K5/Q7/8/8/8/8 w | White wins
+With White to move, the queen loses a move by going round a triangle: e5, a1 and back to a5. Now it's Black's turn.
+moves Qe5+ Ka8 Qa1+ Kb8 Qa5
+
+win white 1k6/1r6/2K5/Q7/8/8/8/8 w
+win white 8/8/8/8/8/8/kr6/2K3Q1 w
+
+## Rook against bishop
+A draw, if you choose the right corner.
+
+page 6bk/1R6/6K1/8/8/8/8/8 w | Draw
+arrows b7b8
+marks h8
+The defender goes to a corner that the bishop does not control. If the rook pins the bishop, it's stalemate; if it doesn't, the bishop goes and comes back.
+moves Rb8
+
+page 5bk1/1R6/6K1/8/8/8/8/8 w | White wins
+In the other kind of corner, the king has no stalemate to save it.
+moves Rb8 Kh8 Rxf8#
+
+draw black 6bk/1R6/6K1/8/8/8/8/8 b
+
+## Rook against knight
+A draw, as long as king and knight stay together.
+
+page kn6/8/1K6/8/8/8/7R/8 w | White wins
+marks a8
+In a corner the defence breaks down. White just waits along the seventh row, and every knight move loses. But don't pin the knight with Rh8: that would be stalemate.
+moves Rh7 Nd7+ Rxd7 Kb8 Rd8#
+
+page 3k4/3n4/3K4/8/8/8/8/1R6 b | Draw
+Keep the knight next to the king and out of the corners. Then they protect each other, and White can't make progress.
+
+draw black 3k4/3n4/3K4/8/8/8/8/1R6 b

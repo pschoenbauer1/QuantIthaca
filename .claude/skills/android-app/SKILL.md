@@ -1,6 +1,6 @@
 ---
 name: android-app
-description: Build, test, change and run the Android apps in android-app/ (Weather - forecast, overview, map, home screen widgets; Alarm, shown as ps-clock - clock, stopwatch and alarms that play Spotify; ps-spotify - Spotify albums and playlists in folders). Use for any work on the Android app, its widgets or its map, for adding another Android app, for emulator or phone setup, for Spotify sign-in or playback problems, and for dev container or proxy problems with Gradle.
+description: Build, test, change and run the Android apps in android-app/ (Weather - forecast, overview, map, home screen widgets; Alarm, shown as ps-clock - clock, stopwatch and alarms that play Spotify; ps-spotify - Spotify albums and playlists in folders; ps-chess - chess openings to explore and train, endgame lessons and exercises; ps-mastermind - the code-breaking game). Use for any work on the Android app, its widgets or its map, for adding another Android app, for emulator or phone setup, for Spotify sign-in or playback problems, and for dev container or proxy problems with Gradle.
 ---
 
 # Android apps in this repo
@@ -29,9 +29,11 @@ The script builds a copy in `~/android-build`. Don't run Gradle in `android-app/
 bash .claude/skills/android-app/scripts/render.sh /tmp/shots         # Weather; uses live forecasts
 bash .claude/skills/android-app/scripts/render.sh /tmp/shots alarm   # Alarm; also tests ring, snooze and stop
 bash .claude/skills/android-app/scripts/render.sh /tmp/shots ps-spotify   # also tests moving, undo and backup
+bash .claude/skills/android-app/scripts/render.sh /tmp/shots ps-chess   # also plays on the board, by taps and drags
+bash .claude/skills/android-app/scripts/render.sh /tmp/shots ps-mastermind   # also plays a lost and a won game
 ```
 
-Runs `scripts/RenderTest.kt` (or `AlarmRenderTest.kt`, `FoldersRenderTest.kt`) with Robolectric in a throwaway copy and writes PNGs. Edit that test to cover the screen being changed, then look at the images. It can also drive the UI with Compose test calls (click, type, wait). WebView content, so the map, stays blank here.
+Runs `scripts/RenderTest.kt` (or `AlarmRenderTest.kt`, `FoldersRenderTest.kt`, `ChessRenderTest.kt`, `MastermindRenderTest.kt`) with Robolectric in a throwaway copy and writes PNGs. Edit that test to cover the screen being changed, then look at the images. It can also drive the UI with Compose test calls (click, type, wait). WebView content, so the map, stays blank here.
 
 For the map page use a headless browser; `scripts/map-test.mjs` explains the setup in its header. HTML text does not show in its screenshots (no fonts), so read labels from the DOM.
 
@@ -41,7 +43,7 @@ For the map page use a headless browser; `scripts/map-test.mjs` explains the set
 |---|---|
 | `MainActivity.kt` | Tabs (Overview, Forecast, Map), city row, shared page layout |
 | `OverviewPage.kt` | All cities by 7 days: max, min, precipitation, sun hours |
-| `ForecastChart.kt` | Today and 7-day charts, drawn on a Canvas |
+| `ForecastChart.kt` | Charts of the last 6 and next 24 hours, and of 7 days; drawn on a Canvas |
 | `CitiesPage.kt`, `City.kt` | Search, add and remove cities; `CityStore` keeps the list |
 | `Forecast.kt` | Open-Meteo request, parsing, weather codes and symbols |
 | `WeatherWidget.kt` | Widget layouts, `ForecastStore` cache, `WidgetUpdateJob` |
@@ -199,6 +201,110 @@ Confirmed by the user: sign-in, loading the library, playing an album (before pl
 - The dialogs for naming folders, and choosing a folder picture
 - Whether playlists inside Spotify's own folders are listed; some forum users say the API leaves them out
 - ps-clock after its sign-in code moved to `:spotify`: still signed in, Try alarm works
+
+## ps-chess module (`com.quantithaca.pschess`)
+
+A personal chess trainer: explore and train openings and endgames. Works without internet.
+
+| File | Contents |
+|---|---|
+| `Position.kt` | Chess rules: legal moves, FEN, and writing moves as Nf3 |
+| `Book.kt` | Opening book: positions with their games, search, families and variations |
+| `Run.kt` | An opening training session, without Android parts: modes, mistakes, repetition, clock |
+| `Model.kt` | State behind the opening screens, engine, sound setting, stored progress |
+| `Engine.kt` | Runs Stockfish as a separate program and talks UCI |
+| `Endgames.kt` | Reads lessons and exercises; random positions |
+| `Practice.kt`, `Rush.kt` | An exercise against the engine, and the endgame rush, both without Android parts |
+| `EndgameModel.kt` | State behind the endgame screens |
+| `BoardView.kt`, `Sounds.kt` | The board all pages share: taps, drags, slides, arrows, sounds |
+| `ExplorePage.kt`, `TrainPage.kt` | Opening screens |
+| `EndgamePage.kt`, `EndgameExplorePage.kt`, `RushPage.kt` | Endgame screens |
+| `MainActivity.kt` | Header with areas and tabs, shared page layout |
+
+### Behaviour the user chose
+
+- Two areas, Openings and Endgames, each with an Explore and a Train tab.
+- **Phone's back button:** takes back a move instead of quitting. During an endgame exercise it leaves the exercise, as taking back counts as failing.
+- **Arrow at the top left:** leaves an endgame page at once, whatever was played (`Endgames.leave`). From an explored exercise it returns to the exercise.
+- **End of an opening line:** without a clock (Learn, Survival) the run waits, so that the line can be looked through; Continue goes on. Timed modes go on by themselves.
+- **Endgame exercises:** Take back and Explore are always offered but mark the attempt as failed. So do Show move and a wrong move, which was our addition. One can play on; the latest attempt counts. Exploring after solving is free.
+- **Many exercises, increasingly difficult.** In the basic mates the lone king should start away from the rim where possible.
+- Moves make a sound; the speaker button turns it off.
+
+### Openings
+
+- **Names:** `openings.tsv`, Lichess' list of 3,865 named openings (CC0). A named variation can still be a bad one.
+- **Games:** `games.txt`: 3.44 million games, December 2024 to November 2025, from the Lichess Elite Database (2500+ against 2300+, no bullet), 15 moves deep, moves with at least 100 games. The numbers show what is popular online, which isn't always what is best.
+- **Loading:** the row number is the position's id; board positions are worked out only when needed, to keep the start quick.
+- **Training, most played lines:** the player's moves are the most played ones, against all likely replies, 6 own moves deep (constants in `Run.kt`). Own moves with a share of 15% or more are right too: a rush goes on from there, Learn asks for the line's move without penalty.
+- **Training, named variations:** the target line is named. Another book move gets one warning before it counts as a mistake; several lines of the same name are all accepted. A line is learned after two plays in a row without a mistake.
+
+### Endgames
+
+- **Explore:** 20 lessons, and free play that shows for every move whether it wins, draws or loses.
+- **Train:** a series of exercises per lesson (Easy, Medium, Hard), mixed exercises from the easiest unsolved ones up, random positions with chosen pieces, and the rush, where only one move is right.
+- **Judging moves:** 2.5 pawns or more counts as won. Up to 4 pieces this is exact, from the tables in `assets/syzygy` (4.4 MB, copied to the app's files at first use); with more it relies on the search.
+- **Game history:** give the engine the moves since the start, not just the position, or its hints run into repetitions.
+- **Difficulty:** moves to mate, or else how often only one to three moves are good enough.
+
+### Generated files
+
+The scripts are in `ps-chess/tools/`. All but `build_sounds.py` need the Python package `chess`; each script's header has its command.
+
+| Script | Makes | Notes |
+|---|---|---|
+| `build_openings.py` | `openings.tsv` | |
+| `build_games.py` | `games.txt` | Needs `database.nikonoel.fr` in `squid.conf`, 1 GB of downloads, 4 minutes |
+| `check_endgames.py <Stockfish>` | nothing; checks `endgames.txt` | Run after every change to the lessons. Hand-written positions are often wrong |
+| `build_exercises.py <Stockfish> [lesson]` | `exercises.txt` | About 20 minutes for all, so run it in the background. Includes the exercises in `endgames.txt`; rerun after changing those |
+| `build_puzzles.py` | `puzzles.txt` | 2 minutes |
+| `build_sounds.py` | `res/raw/*.wav` | |
+
+### Testing
+
+`<Stockfish>` is a Linux build: `stockfish-ubuntu-x86-64-avx2.tar` from the Stockfish 16 release on GitHub. It isn't in the repo.
+
+```bash
+export STOCKFISH=<path to the Linux program>   # without it, the engine tests are skipped
+bash android-app/container-build.sh :ps-chess:testDebugUnitTest :ps-chess:lintDebug :ps-chess:assembleDebug
+bash .claude/skills/android-app/scripts/render.sh /tmp/shots ps-chess
+ALL_EXERCISES=1 bash android-app/container-build.sh :ps-chess:testDebugUnitTest   # after changing exercises; 3 minutes
+```
+
+The engine then plays both sides of the exercises: normally the easiest and hardest of each lesson, with `ALL_EXERCISES` all of them.
+
+### Things that are easy to break
+
+- **The user builds from the same folder at any time.** Add an asset before the code that reads it: a missing one closes the app at the start, which happened.
+- **Held piece:** it has its own painters in `BoardView.kt`. With shared ones, the identical piece also grew on the phone; the render test, which draws in software, may not show that.
+- **Sounds** use the media volume, so they are heard in silent mode too. `BoardView` plays one for each move forward, also the opponent's.
+- **`useLegacyPackaging`** is required, or the engine isn't installed as a file and can't be started.
+- **Engine:** arm64 only; on an x86 emulator the app says that it can't run. In the openings it thinks for at most 20 seconds per position, and only while Explore is visible.
+- **16 KB warning** from Android about the engine file: harmless on the user's phone. Fixing it means compiling Stockfish with the NDK.
+- **Progress** is stored by position, so exercises can be reordered without losing it.
+
+### Licences
+
+Stockfish is GPL-3.0 (`licenses/`, `jniLibs/arm64-v8a/libstockfish.so`, 42 MB): raise this before the app is shared. The pieces are by Colin M.L. Burnett (BSD).
+
+### Not yet confirmed on the phone (28 December 2026)
+
+A screenshot showed the engine evaluating an opening. Still open; update this list when the user reports back:
+
+- The held piece no longer enlarging its twin
+- How the sounds sound; they were generated without being heard
+- Endgames: exercises, free play, rush, and the arrow
+- The start, after the crash caused by the missing file
+
+## ps-mastermind module (`com.quantithaca.psmastermind`)
+
+Port of `quantsseus-dash/pages/3_Mastermind.py`: 4 holes, 6 colours, 10 guesses. Works without internet.
+
+- `Game.kt` has the rules and the stored form, without Android; `Model.kt` stores the game after every move; `MainActivity.kt` has the screen.
+- Tapping a hole of the current row selects it (ringed), also to replace its peg; tapping it again empties it. A tapped colour goes into the selected hole, then the next empty one is selected.
+- Two buttons, "New game" and "New game (duplicate colors)", instead of a setting (the user asked for this). "Play again" keeps the kind of game.
+- **Duplicate mode allows repeated colours, it doesn't guarantee them:** each hole is drawn at random, so 360 of the 1,296 codes (28%) still have four different colours. It once looked broken to the user for this reason; pressing each button 1,000 times in the render test (27 December 2026) gave 726 codes with a repeat in duplicate mode and none in the normal one. Guaranteeing a repeat was offered, not asked for.
+- **Scoring with duplicates:** each peg of the code is matched once, so a colour earns as many marks as the smaller of its counts in the code and in the guess. Black goes first: code R G B Y, guess R R P P gives 1 black and no white.
 
 ## Add another app
 
